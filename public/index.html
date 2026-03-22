@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>English C1 Trainer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Sora:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="bg-shape bg-shape-1" aria-hidden="true"></div>
+    <div class="bg-shape bg-shape-2" aria-hidden="true"></div>
+
+    <main class="app-shell">
+      <header class="hero">
+        <p class="eyebrow">English Revision Lab</p>
+        <h1>Ton coach C1 pour les textes a trous</h1>
+        <p class="subtitle">
+          Genere un texte avance en anglais, complete les mots manquants, puis corrige avec score instantane.
+        </p>
+      </header>
+
+      <nav class="tabs-nav">
+        <button class="tab-btn active" data-tab="exercise">Exercice</button>
+        <button class="tab-btn" data-tab="settings">Paramètres</button>
+      </nav>
+
+      <section class="panel controls-panel" id="exercise-tab">
+        <div class="grid">
+          <label class="field">
+            <span>Exercice</span>
+            <select id="exerciseType">
+              <option value="cloze" selected>Texte a trous (paragraphe)</option>
+              <option value="sentence">Phrase unique (1 trou)</option>
+              <option value="word-validity">Vrai/Faux mots anglais (15 mots)</option>
+            </select>
+            <div id="prefetchStatus" class="prefetch-status" aria-live="polite">
+              <span class="prefetch-item" data-prefetch-type="cloze">
+                <span class="prefetch-dot"></span>
+                Paragraphe
+              </span>
+              <span class="prefetch-item" data-prefetch-type="sentence">
+                <span class="prefetch-dot"></span>
+                Phrase
+              </span>
+              <span class="prefetch-item" data-prefetch-type="word-validity">
+                <span class="prefetch-dot"></span>
+                Vrai/Faux
+              </span>
+            </div>
+          </label>
+
+          <label class="field">
+            <span>Cle OpenRouter (gratuite)</span>
+            <input id="apiKey" type="password" placeholder="sk-or-v1-..." autocomplete="off" />
+          </label>
+
+          <label class="field">
+            <span>Modele</span>
+            <input id="model" type="text" value="stepfun/step-3.5-flash:free" />
+          </label>
+
+          <label class="field">
+            <span>Theme du texte</span>
+            <input id="topic" type="text" placeholder="transport, work, rent, banking..." />
+          </label>
+
+          <label class="field">
+            <span>Difficulte</span>
+            <div class="difficulty-row">
+              <input id="difficulty" type="range" min="1" max="5" step="1" value="3" />
+              <span id="difficultyLabel" class="difficulty-label">3 - Difficile</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button id="generateBtn" class="btn btn-primary">Generer un exercice</button>
+          <button id="checkBtn" class="btn btn-secondary" disabled>Corriger</button>
+          <button id="translateBtn" class="btn btn-tertiary" disabled>Traduction</button>
+        </div>
+
+        <p class="hint">
+          Astuce: ta cle est sauvegardee localement et l'app precharge 1 exercice d'avance pour chaque type.
+        </p>
+      </section>
+
+      <section class="panel exercise-panel">
+        <div class="exercise-head">
+          <h2 id="exerciseTitle">Aucun exercice pour le moment</h2>
+          <span id="statusBadge" class="badge">Pret</span>
+        </div>
+
+        <p id="instructions" class="instructions">Clique sur "Generer un exercice" pour commencer.</p>
+
+        <article id="exerciseText" class="exercise-text"></article>
+
+        <div id="wordQuizControls" class="word-quiz-controls" hidden>
+          <p id="wordQuizProgress" class="word-quiz-progress"></p>
+          <div id="wordFeedback" class="word-feedback" hidden>
+            <div id="feedbackText" class="feedback-text"></div>
+          </div>
+          <div class="word-quiz-actions">
+            <button id="wordTrueBtn" class="btn btn-true">Vrai</button>
+            <button id="wordFalseBtn" class="btn btn-false">Faux</button>
+          </div>
+        </div>
+
+        <div id="resultBox" class="result-box" hidden></div>
+        <div id="translationBox" class="translation-box" hidden></div>
+      </section>
+
+      <section class="panel settings-panel" id="settings-tab" hidden>
+        <h2>Gestion des Prompts</h2>
+        <p class="settings-hint">Modifie les prompts pour customizer la génération. Les changements sont sauvegardés localement.</p>
+        
+        <div class="prompts-tabs">
+          <button class="prompt-tab-btn active" data-prompt-type="cloze">Texte à Trous</button>
+          <button class="prompt-tab-btn" data-prompt-type="sentence">Phrase Unique</button>
+          <button class="prompt-tab-btn" data-prompt-type="word-validity">Vrai/Faux</button>
+        </div>
+
+        <div class="prompt-editor" id="cloze-prompt" data-type="cloze">
+          <h3>Prompt: Texte à Trous (Paragraphe)</h3>
+          <label class="field">
+            <span>System Message</span>
+            <textarea id="cloze-system" class="prompt-textarea" placeholder="Enter system message..."></textarea>
+          </label>
+          <label class="field">
+            <span>User Message</span>
+            <textarea id="cloze-user" class="prompt-textarea" placeholder="Enter user message..."></textarea>
+          </label>
+          <label class="field">
+            <span>Temperature (0.1 - 1.0)</span>
+            <input id="cloze-temp" type="number" min="0.1" max="1.0" step="0.1" value="0.87" />
+          </label>
+          <div class="prompt-actions">
+            <button class="btn btn-secondary" id="save-cloze">Sauvegarder</button>
+            <button class="btn btn-tertiary" id="reset-cloze">Réinitialiser</button>
+          </div>
+        </div>
+
+        <div class="prompt-editor hidden" id="sentence-prompt" data-type="sentence">
+          <h3>Prompt: Phrase Unique</h3>
+          <label class="field">
+            <span>System Message</span>
+            <textarea id="sentence-system" class="prompt-textarea" placeholder="Enter system message..."></textarea>
+          </label>
+          <label class="field">
+            <span>User Message</span>
+            <textarea id="sentence-user" class="prompt-textarea" placeholder="Enter user message..."></textarea>
+          </label>
+          <label class="field">
+            <span>Temperature (0.1 - 1.0)</span>
+            <input id="sentence-temp" type="number" min="0.1" max="1.0" step="0.1" value="0.8" />
+          </label>
+          <div class="prompt-actions">
+            <button class="btn btn-secondary" id="save-sentence">Sauvegarder</button>
+            <button class="btn btn-tertiary" id="reset-sentence">Réinitialiser</button>
+          </div>
+        </div>
+
+        <div class="prompt-editor hidden" id="word-prompt" data-type="word-validity">
+          <h3>Prompt: Vrai/Faux</h3>
+          <label class="field">
+            <span>System Message</span>
+            <textarea id="word-system" class="prompt-textarea" placeholder="Enter system message..."></textarea>
+          </label>
+          <label class="field">
+            <span>User Message</span>
+            <textarea id="word-user" class="prompt-textarea" placeholder="Enter user message..."></textarea>
+          </label>
+          <label class="field">
+            <span>Temperature (0.1 - 1.0)</span>
+            <input id="word-temp" type="number" min="0.1" max="1.0" step="0.1" value="0.9" />
+          </label>
+          <div class="prompt-actions">
+            <button class="btn btn-secondary" id="save-word">Sauvegarder</button>
+            <button class="btn btn-tertiary" id="reset-word">Réinitialiser</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="tabs_manager.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
